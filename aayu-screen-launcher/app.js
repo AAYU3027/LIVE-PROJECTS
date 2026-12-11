@@ -1,6 +1,6 @@
 const destination = document.getElementById('open').href;
 const launching = new URLSearchParams(location.search).has('launch') ||
-  window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  (location.hash !== '#install' && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true));
 if (launching && navigator.onLine) location.replace(destination);
 if (!navigator.onLine) {
   const status = document.querySelector('#status');

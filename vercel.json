@@ -1,0 +1,24 @@
+{
+  "redirects": [
+    {
+      "source": "/Windows/AAYU%20SCREEN.exe",
+      "destination": "/Windows/Start.html",
+      "permanent": false
+    },
+    {
+      "source": "/macOS/rustdesk-1.5.5-x86_64.dmg",
+      "destination": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/macOS/rustdesk-1.5.5-aarch64.dmg",
+      "destination": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/Android/rustdesk-1.5.5-universal-signed.apk",
+      "destination": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-universal-signed.apk",
+      "permanent": false
+    }
+  ]
+}
