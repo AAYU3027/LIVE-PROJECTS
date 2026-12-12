@@ -1,0 +1,17 @@
+name: Check ANishare player
+on:
+  push:
+    branches: [anishare-player]
+    paths: ['mobile/iOS/**', '.github/workflows/player.yml']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: command -v xcodegen || brew install xcodegen
+      - run: bash mobile/iOS/build.sh
