@@ -88,6 +88,11 @@ function watchPeer(pc, link, signal) {
     };
 }
 
+// No trickle ICE here. Keep trying if either side has a usable candidate.
+function missingRoutes(offer, answer) {
+    return [offer,answer].every(sdp => /^m=/m.test(sdp) && !/^a=candidate:/m.test(sdp));
+}
+
 function routeHelp(stun, automatic) {
     if (automatic) return "No direct connection through Google or Cloudflare STUN. Try the same Wi-Fi without guest isolation. A restricted network may require a TURN relay.";
     return stun ? "These networks could not open a direct connection. Try the same Wi-Fi or another network that allows peer-to-peer traffic." :
@@ -163,6 +168,7 @@ export async function hostLoop({box, identity, stream, filesOnly = () => !stream
                 params.degradationPreference = "balanced";
                 await sender.setParameters(params);
             } catch { /* Optional encoder tuning is unavailable on some browsers. */ }
+            const noRoutes = missingRoutes(offer.description.sdp, answer.sdp);
             const packet = await reply({type: "answer", description: answer});
             let nextWrite = 0;
             let answerSent = false;
@@ -172,6 +178,7 @@ export async function hostLoop({box, identity, stream, filesOnly = () => !stream
                     try {
                         await box.exchange(label, signal, packet);
                         answerSent = true;
+                        if (noRoutes) break;
                         status("Connecting", connecting);
                     } catch {
                         signal.throwIfAborted();
@@ -274,6 +281,9 @@ export async function connectViewer({box, identity, signal, makeLink, status}) {
         if (!answer) throw new TemporaryConnectionError(serviceFailed ? serviceError : "The laptop did not answer in time. Check that its host panel is open and the browser request was approved, then reconnect.");
         status("Connecting", "The laptop approved this browser. Opening a direct, encrypted connection…");
         await pc.setRemoteDescription(answer);
+        if (!link.open && missingRoutes(description.sdp, answer.sdp)) {
+            throw new TemporaryConnectionError("Neither browser found a network route. Check Wi-Fi or mobile data and allow local network access if prompted.");
+        }
         const until = Date.now() + 22000;
         while (!link.open && !link.closed && Date.now() < until) await pause(100, signal);
         if (!link.open && hello.nativePlayer === true) throw new Error("No direct route to the phone. Try the same trusted Wi-Fi and create a new player key.");

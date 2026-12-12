@@ -237,14 +237,17 @@ class LiveLink {
         }
     }
     async resumeVideo() {
-        if (this.closed || this.host || !this.remoteTrack || link !== this) return;
+        if (this.closed || this.host || this.dataOnly || this.sourceMuted || !this.remoteTrack || link !== this) return;
+        const attempt = this.playAttempt = (this.playAttempt || 0) + 1;
+        const current = () => !this.closed && !this.dataOnly && !this.sourceMuted &&
+            link === this && this.playAttempt === attempt && video.srcObject === stream;
         const stream = video.srcObject;
         try {
             await video.play();
-            if (this.closed || video.srcObject !== stream) return;
+            if (!current()) return;
             $("play-screen").hidden = true;
             const received = () => {
-                if (this.closed || video.srcObject !== stream || this.remoteTrack.muted || !video.videoWidth) return;
+                if (!current() || this.remoteTrack.muted || !video.videoWidth) return;
                 this.frameSeen = true;
                 this.send({t:"video-live"});
                 this.showVideoState();
@@ -252,7 +255,7 @@ class LiveLink {
             if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(received);
             else received();
         } catch {
-            if (!this.closed && video.srcObject === stream) $("play-screen").hidden = false;
+            if (current()) $("play-screen").hidden = false;
         }
     }
     attach(channel) {
@@ -278,6 +281,7 @@ class LiveLink {
             }
             if (channel.label === "session" && m.t === "files-only" && !this.host) {
                 this.dataOnly = true;
+                $("play-screen").hidden = true;
                 exitFloating();
                 video.srcObject = null;
                 showFileMode(true);
@@ -286,7 +290,11 @@ class LiveLink {
             if (channel.label === "session" && m.t === "capture-state" && !this.host && !this.dataOnly) {
                 this.sourceEnded = m.ended === true;
                 this.sourceMuted = m.muted === true || this.sourceEnded;
-                if (this.sourceMuted) exitFloating();
+                if (this.sourceMuted) {
+                    this.playAttempt = (this.playAttempt || 0) + 1;
+                    $("play-screen").hidden = true;
+                    exitFloating();
+                }
                 syncFloating();
                 video.style.visibility = this.sourceMuted ? "hidden" : "";
                 $("placeholder").hidden = !this.sourceMuted;
@@ -607,6 +615,7 @@ $("connect").onclick = async () => {
         const box = new Mailbox(room, endpoint);
         let retries = 0;
         while (!run.signal.aborted) {
+            let reason = "";
             try {
                 await connectViewer({box, identity, signal: run.signal, makeLink, status: (state, detail) => {
                     if (state === "Connected") retries = 0;
@@ -615,10 +624,11 @@ $("connect").onclick = async () => {
             } catch (error) {
                 run.signal.throwIfAborted();
                 if (!(error instanceof TemporaryConnectionError) || retries >= 2) throw error;
+                reason = error.message;
                 retries++;
             }
             run.signal.throwIfAborted();
-            run.report("Reconnecting", "Return to ANiSHARE on the sharing phone. Trying the approved connection again…");
+            run.report("Reconnecting", (reason ? reason + " " : "") + "Retrying the approved connection…");
             await pause(2300, run.signal);
         }
     } catch (error) { endRun(run, "Unable to connect", error.message); }

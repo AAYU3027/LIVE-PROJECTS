@@ -11,7 +11,7 @@
 
     // Arm silently in a trusted gesture. Create the soundscape only on opt-in.
     function unlock() {
-        if (!Audio || document.hidden) return;
+        if (!Audio || document.hidden || (context && !enabled && master)) return;
         try {
             context ||= new Audio();
             if (context.state !== "running") context.resume().catch(() => {});
@@ -68,8 +68,9 @@
     }
     let sleep;
     sound.onclick = () => {
-        unlock();
+        if (!context) unlock();
         if (!context) return;
+        if (!enabled && context.state !== "running") context.resume().catch(() => {});
         clearTimeout(sleep);
         enabled = !enabled;
         if (!master) atmosphere();
@@ -196,7 +197,7 @@
     function point(e) {
         const x = 2*e.clientX/innerWidth-1, y = 2*e.clientY/innerHeight-1;
         pan(x,y); view(x,y);
-        if (e.buttons || e.type === "pointerdown") burst(e,e.type === "pointermove");
+        if (e.target !== motion && (e.buttons || e.type === "pointerdown")) burst(e,e.type === "pointermove");
     }
     window.addEventListener("pointerdown",point,{passive:true});
     window.addEventListener("pointermove",point,{passive:true});
@@ -213,11 +214,11 @@
     });
     cards.forEach(el => observer.observe(el));
     function orient(e) {
-        if (paused || document.hidden || e.beta == null || e.gamma == null) return;
+        if (!gyro || paused || document.hidden || e.beta == null || e.gamma == null) return;
         origin ||= [e.gamma,e.beta];
         const x = clamp((e.gamma-origin[0])/23), y = clamp((e.beta-origin[1])/23);
         view(x,y);
-        for (const card of visible) if (current !== card) shine(card,x*.65,y*.65);
+        for (const card of visible) if (current !== card && gyro) shine(card,x*.65,y*.65);
     }
     function gyroOff() {
         window.removeEventListener("deviceorientation",orient);

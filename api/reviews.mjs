@@ -7,10 +7,15 @@ export default async function reviews(req, res) {
     res.setHeader("Cache-Control", "no-store");
     try {
         if (req.method === "GET") {
-            const page = await list({prefix, limit: 8});
-            const items = await Promise.all(page.blobs.map(async entry => {
+            // Within each reverse-hour folder, blob names are grouped by network.
+            // Sort by upload time before selecting the eight most recent reviews.
+            const page = await list({prefix, limit: 1000});
+            const recent = page.blobs.sort((a,b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt)).slice(0,8);
+            const items = await Promise.all(recent.map(async entry => {
                 const data = await get(entry.pathname, access);
-                return data ? await new Response(data.stream).json() : null;
+                if (!data?.stream) return null;
+                const review = await new Response(data.stream).json().catch(() => null);
+                return Number.isInteger(review?.rating) && review.rating >= 1 && review.rating <= 5 ? review : null;
             }));
             return res.json({reviews: items.filter(Boolean).sort((a,b) => b.created - a.created)});
         }

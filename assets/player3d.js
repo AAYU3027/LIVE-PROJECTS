@@ -14,13 +14,21 @@
     const diagList = document.querySelector("#player-diag");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-    let paused = reduced.matches;
+    const native = !!(window.ANishare || window.webkit?.messageHandlers?.player);
+    if (native) {
+        for (const video of videos) video.pause();
+        return;
+    }
+    let manual = false;
+    try { manual = localStorage.getItem("reduce-effects") === "1"; } catch {}
+    let paused = manual || reduced.matches;
+    let visible = true;
     let pointerX = 0;
     let pointerY = 0;
     let currentMedia = "video";
 
     function syncVideos() {
-        const shouldPlay = currentMedia === "video" && !paused && !reduced.matches && !document.hidden;
+        const shouldPlay = visible && currentMedia === "video" && !paused && !reduced.matches && !document.hidden;
         for (const v of videos) {
             v.hidden = currentMedia !== "video";
             if (shouldPlay) v.play().catch(() => {});
@@ -34,7 +42,8 @@
     function updateMotionUI() {
         document.documentElement.classList.toggle("player-motion-off", paused);
         if (motionBtn) {
-            motionBtn.textContent = paused ? "Play 3D motion" : "Pause 3D motion";
+            motionBtn.disabled = reduced.matches;
+            motionBtn.textContent = reduced.matches ? "Motion off · device setting" : paused ? "Play 3D motion" : "Pause 3D motion";
             motionBtn.setAttribute("aria-pressed", String(paused));
         }
         if (paused && rig) {
@@ -46,14 +55,16 @@
 
     if (motionBtn) {
         motionBtn.addEventListener("click", () => {
-            paused = !paused;
+            manual = !manual;
+            try { localStorage.setItem("reduce-effects", manual ? "1" : "0"); } catch {}
+            paused = manual || reduced.matches;
             updateMotionUI();
             syncGL();
         });
     }
 
     reduced.addEventListener("change", () => {
-        paused = reduced.matches;
+        paused = manual || reduced.matches;
         updateMotionUI();
         syncGL();
     });
@@ -277,7 +288,7 @@
     }
 
     function glTick(now) {
-        if (paused || reduced.matches || document.hidden || document.body.classList.contains("native")) {
+        if (!visible || paused || reduced.matches || document.hidden || document.body.classList.contains("native")) {
             glRaf = 0;
             return;
         }
@@ -292,13 +303,20 @@
     function syncGL() {
         cancelAnimationFrame(glRaf);
         glRaf = 0;
-        if (paused || reduced.matches || document.hidden || document.body.classList.contains("native")) return;
+        if (!visible || paused || reduced.matches || document.hidden || document.body.classList.contains("native")) return;
         if (drawGL === null) {
             try { drawGL = initGL(); } catch { drawGL = undefined; }
         }
         if (drawGL) glRaf = requestAnimationFrame(glTick);
     }
 
+    if (banner && window.IntersectionObserver) {
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            syncVideos();
+            syncGL();
+        }).observe(banner);
+    }
     document.addEventListener("visibilitychange", () => {
         syncVideos();
         syncGL();

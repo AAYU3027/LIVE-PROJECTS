@@ -15,7 +15,7 @@ function updateMotion() {
     document.documentElement.classList.toggle("motion-off", paused);
     hero.classList.toggle("still", paused || !visible || document.hidden || document.querySelector("#demo").open || document.querySelector("#art-dialog").open);
     motion.textContent = paused ? "Enable effects" : "Reduce motion";
-    motion.setAttribute("aria-label", paused ? "Play site animation" : "Pause site animation");
+    motion.setAttribute("aria-label", motion.textContent);
     motion.setAttribute("aria-pressed", String(paused));
 }
 motion.title = "Performance / Reduce motion";
@@ -31,7 +31,11 @@ updateMotion();
 for (const button of buttons) {
     button.addEventListener("click", async () => {
         const request = ++revision;
-        if (button.getAttribute("aria-pressed") === "true") return;
+        if (button.getAttribute("aria-pressed") === "true") {
+            label.textContent = button.getAttribute("aria-label");
+            if (!document.querySelector("#demo").open) hero.scrollIntoView({behavior:paused ? "instant" : "smooth"});
+            return;
+        }
         const next = new Image();
         next.alt = "";
         next.src = "assets/art-" + button.dataset.scene + ".jpg";

@@ -1,5 +1,13 @@
 const form = document.querySelector("#review-form");
-let submission = crypto.randomUUID();
+function reviewId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, b => b.toString(16).padStart(2,"0")).join("");
+    return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+}
+let submission = reviewId();
 let generation = 0;
 async function loadReviews() {
     const attempt = ++generation;
@@ -9,7 +17,7 @@ async function loadReviews() {
         if (!response.ok) throw Error();
         const {reviews} = await response.json();
         if (generation !== attempt) return;
-        const entries = reviews.map(review => {
+        const entries = reviews.filter(r => Number.isInteger(r?.rating) && r.rating >= 1 && r.rating <= 5).map(review => {
             const li = document.createElement("li"), stars = document.createElement("strong"), comment = document.createElement("p");
             stars.textContent = "★".repeat(review.rating) + "☆".repeat(5-review.rating);
             stars.setAttribute("aria-label", review.rating + " out of 5 stars");
@@ -34,9 +42,9 @@ form.addEventListener("submit", async event => {
         const response = await fetch("/api/reviews", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
             name:form.elements.displayName.value.trim(),rating:Number(new FormData(form).get("rating")),comment:document.querySelector("#review-comment").value.trim(),id:submission
         })});
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.saved) throw Error(result.error || "Please try again.");
-        form.reset(); submission = crypto.randomUUID();
+        form.reset(); submission = reviewId();
         feedback.textContent = "Your review was published. Thank you!";
         await loadReviews();
     } catch (err) { feedback.textContent = err.message || "Your review could not be published."; }
