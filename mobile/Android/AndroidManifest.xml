@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.anishare.player" android:versionCode="1" android:versionName="1.0-beta1">
+ <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <application android:usesCleartextTraffic="false" android:allowBackup="false" android:label="ANishare player" android:icon="@drawable/mark" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <activity android:name=".PlayerActivity" android:configChanges="screenSize|orientation|keyboardHidden|smallestScreenSize" android:launchMode="singleTask" android:exported="true">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <service android:name=".ScreenService" android:exported="false" android:foregroundServiceType="mediaProjection" android:stopWithTask="true"/>
+ </application>
+</manifest>

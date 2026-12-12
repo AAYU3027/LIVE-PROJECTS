@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101936">
+  <meta name="apple-mobile-web-app-title" content="ANiSHARE">
+  <title>ANiSHARE · Session</title>
+  <link rel="icon" href="./assets/mark.png"><link rel="apple-touch-icon" href="./iPhone-iPad/icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./assets/style.css"><link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+<link rel="stylesheet" href="assets/theme.css"></head><body class="console">
+  <header class="wrap mast"><a class="wordmark" href="./index.html"><img src="./assets/mark.png" alt="" width="40" height="40">ANiSHARE</a><a href="./index.html#downloads">Device guides</a></header>
+  <main class="wrap studio">
+    <aside class="panel settings">
+      <h1>Screen sharing</h1>
+      <div class="switch" aria-label="Session mode"><button id="view-mode" aria-pressed="true">Connect</button><button id="host-mode" aria-pressed="false">Share screen</button><button id="file-mode" aria-pressed="false">Files only</button></div>
+      <a class="player-link" href="./player.html">ANishare player · Phone apps ↗</a>
+      <button type="button" class="secondary" id="present-mode" aria-pressed="false" aria-controls="phone-steps">Phone presentation guide</button>
+      <section id="phone-steps" hidden>
+        <h2>Use ANishare player</h2>
+        <p>On the phone, <a href="./player.html">get ANishare player</a> and create a six-digit key. Android beta available. iPhone distribution is pending Apple signing.</p>
+        <ol><li>On the laptop, select Connect and enter the phone’s key.</li><li>Compare both codes. Approve on the phone and choose the entire screen to show other apps.</li><li>Wait for Screen live, then switch apps. Use the system sharing indicator to stop.</li></ol>
+        <button class="action" id="to-viewer">Connect to player</button>
+        <p id="laptop-step">Already displaying a phone in a laptop window? Optionally preview that window below and share it with a viewer.</p>
+        <p id="phone-step" hidden>Browser capture can stop when you switch apps. Use the installed app for a system broadcast.</p>
+      </section>
+      <section id="viewer-settings">
+        <label for="invitation">Six-digit key</label><input id="invitation" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="000000">
+        <button class="action" id="connect">Connect to device</button>
+        <div id="identity" hidden><span>Your device code</span><strong id="viewer-code"></strong><small id="identity-note">Compare this code on the laptop before approving the first connection.</small></div>
+      </section>
+      <section id="host-settings" hidden>
+        <small id="file-help" hidden>Create a key without sharing your screen. Connect on the other device, approve it here, then use Share files as often as you like. Keep both tabs open.</small>
+        <label for="quality">Screen quality</label><select id="quality"><option value="balanced">Adaptive · up to 30 fps</option><option value="detail">Fine text · up to 4K / 30 fps</option><option value="motion">Smooth motion · up to 60 fps</option></select>
+        <label for="discovery">Network discovery</label><select id="discovery" aria-describedby="discovery-note"><option value="auto" selected>Automatic · Google + Cloudflare</option><option value="none">Direct routes only</option><option value="public">Internet · public STUN</option><option value="custom">Internet · my STUN server</option></select>
+        <input id="stun" aria-label="Your STUN server" placeholder="stun:your-server.example:3478" hidden>
+        <small id="discovery-note">Automatic tries direct routes and both Google and Cloudflare STUN servers together. Both receive your network address.</small>
+        <small id="surface-help">To show other apps, choose <strong>Entire screen</strong> in the system picker. Keep this tab open and switch apps without using the browser’s Back button. All visible notifications may be shared.</small>
+        <p id="capture-help" hidden>To show your phone on a laptop, see the <a target="_blank" rel="noopener" href="./Android/Start.html">Android sharing guide</a> or <a target="_blank" rel="noopener" href="./iPhone-iPad/Start.html">iPhone sharing guide</a>.</p><button class="action" id="start">Choose screen &amp; start</button>
+        <button class="action" id="invite-preview" hidden>Share preview with a six-digit key</button>
+        <div id="share-invite" hidden>
+          <label for="private-link">Your six-digit key</label>
+          <input id="private-link" type="password" readonly autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="invite-help">
+          <div class="row"><button id="copy" class="secondary">Copy key</button><button id="toggle-invite" aria-controls="private-link">Show key</button></div>
+          <small id="invite-help">Share the key privately. The other person enters it and selects <strong>Connect to device</strong>. Compare the four-part code on both screens, then approve here.</small>
+          <small id="copy-feedback" role="status"></small>
+        </div>
+        <label class="check" id="control-label" hidden><input type="checkbox" id="control">I am sharing the primary monitor. Allow keyboard and pointer control.</label>
+        <small id="native-note" hidden></small>
+        <div id="approval" class="approval" hidden><h2>Approve this browser?</h2><strong id="host-code"></strong><small>Compare all four groups with the code on your other device. After approval, keep this page open until the devices connect.</small><div class="row"><button class="action" id="approve">Approve browser</button><button class="secondary" id="deny">Decline</button></div></div>
+      </section>
+      <button id="pip" type="button" class="secondary" hidden>Picture in Picture</button>
+      <button id="play-screen" class="action" hidden>Resume video</button>
+      <button class="action" id="resume-share" hidden>Resume sharing</button>
+      <button id="keep-files" class="secondary" hidden>Continue with files only</button>
+      <button class="stop" id="stop" hidden>Disconnect</button>
+      <p class="status" role="status" id="status">Enter the six-digit key from the sharing device.</p>
+    </aside>
+    <div class="workarea">
+      <section class="screen-panel"><div class="screen-heading"><h2>Screen</h2><div class="screen-info"><span id="session-state">No active session</span><span id="stats"></span></div></div>
+        <div class="stage" id="stage"><button type="button" id="fullscreen-toggle" class="secondary" hidden>Full screen</button><video id="video" autoplay playsinline muted tabindex="0" aria-label="Remote screen"></video>
+          <div class="placeholder" id="placeholder"><span class="display-shape" aria-hidden="true"></span><p>Your shared screen will appear here.</p></div></div>
+        <div class="tools" id="input-tools" hidden><input id="typing" aria-label="Text to type on the host" placeholder="Type on the laptop" maxlength="512"><button id="send-text">Send text</button><button id="enter">Enter</button><button id="right-click">Right click</button></div>
+      </section>
+      <section class="panel file-panel"><h2>Files</h2><p>Use Share files to open the file picker without leaving this tab. Only selected files are shared.</p>
+        <div class="row"><label class="file-button">Share files<input type="file" id="files" multiple></label><label class="file-button" id="folder-label">Share a folder’s files<input type="file" id="folder" webkitdirectory multiple></label><button class="secondary" id="clear-files" hidden>Unshare all</button></div>
+        <small id="file-count">No files selected.</small><ul id="remote-files"></ul><button id="more-files" class="secondary" hidden>More files</button>
+        <div class="row" id="inbox-options" hidden><button class="secondary" id="pick-inbox">Choose a laptop inbox</button><button class="secondary" id="remove-inbox" hidden>Disable inbox</button></div>
+        <small id="inbox-note" hidden></small>
+        <label class="file-button" id="send-inbox" hidden>Send a file to laptop inbox<input type="file" id="deposit"></label>
+        <p id="file-status" role="status"></p><div id="receipts"></div>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap foot"><span class="footer-brand">ANiSHARE</span><a href="./index.html#privacy">End-to-end encryption</a></div></footer>
+</body></html>

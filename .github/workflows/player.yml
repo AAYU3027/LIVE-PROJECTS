@@ -15,3 +15,13 @@ jobs:
           persist-credentials: false
       - run: command -v xcodegen || brew install xcodegen
       - run: bash mobile/iOS/build.sh
+      - name: Archive unsigned developer build
+        run: |
+          mkdir Payload
+          cp -R mobile/iOS/build/Build/Products/Release-iphoneos/Player.app Payload/
+          ditto -c -k --keepParent Payload ANishare-player-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-for-developers
+          path: ANishare-player-unsigned.ipa
+          retention-days: 14

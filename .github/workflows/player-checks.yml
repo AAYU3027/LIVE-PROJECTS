@@ -1,0 +1,20 @@
+name: Player pairing and video
+on:
+  push:
+    branches: [anishare-player]
+    paths: ['mobile/Web/**', 'mobile/tests/**', '.github/workflows/player-checks.yml']
+permissions:
+  contents: read
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/check
+          /tmp/check/bin/pip install playwright==1.54.0
+          python3 mobile/tests/server.py &
+          CHROME=$(which google-chrome) /tmp/check/bin/python mobile/tests/player.py
