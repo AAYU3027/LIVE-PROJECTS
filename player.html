@@ -2,11 +2,56 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1630">
-<title>ANishare player · Share a phone screen</title>
-<link rel="icon" href="assets/mark.png"><link rel="stylesheet" href="player.css"><script type="module" src="player.js"></script>
+<title>ANishare player · Android &amp; iPhone screen sharing</title>
+<link rel="icon" href="assets/mark.png"><link rel="stylesheet" href="player.css">
+<script type="module" src="player.js"></script>
+<script defer src="assets/player3d.js"></script>
 </head><body><main>
-<header><img src="assets/mark.png" alt="" width="42" height="42"> ANishare player</header>
-<div class="banner"><span>ANiSHARE</span><h1>Show your<br>phone live.</h1></div>
+<header>
+  <a class="brand" href="index.html"><img src="assets/mark.png" alt="" width="42" height="42"> ANishare player</a>
+  <div class="top-links">
+    <button id="player-motion" type="button" aria-pressed="false">Pause 3D motion</button>
+    <a href="Connect.html">Open viewer</a>
+    <a href="index.html#downloads">All devices</a>
+  </div>
+</header>
+
+<div class="banner">
+  <canvas id="player-gl" aria-hidden="true"></canvas>
+  <div class="banner-copy">
+    <span>ANiSHARE Mobile Host &amp; Broadcast</span>
+    <h1>Show your phone live in 3D.</h1>
+    <p>Download ANishare player for Android or build the iPhone ReplayKit app. Preview the live encrypted broadcast loop or switch 3D scenes below.</p>
+    <div class="media-bar" role="group" aria-label="Switch 3D preview media">
+      <button type="button" data-player-media="video" aria-pressed="true">Aurora live video</button>
+      <button type="button" data-player-media="image" data-player-src="assets/art-0.jpg" aria-pressed="false">Frostbound</button>
+      <button type="button" data-player-media="image" data-player-src="assets/art-4.jpg" aria-pressed="false">Ignition</button>
+      <button type="button" data-player-media="image" data-player-src="assets/art-5.jpg" aria-pressed="false">Violet Blade</button>
+      <button type="button" data-player-media="image" data-player-src="assets/art-8.jpg" aria-pressed="false">Firefly Night</button>
+    </div>
+  </div>
+
+  <div class="stage3d" aria-hidden="true">
+    <div class="stage3d-rig" id="stage3d-rig">
+      <div class="stage3d-laptop">
+        <div class="stage3d-screen">
+          <video class="stage3d-video" src="assets/aurora.mp4" poster="assets/art-0.jpg" muted autoplay loop playsinline></video>
+          <img class="stage3d-img" src="assets/art-0.jpg" alt="" hidden>
+          <span class="stage3d-pill">LAPTOP VIEWER · E2EE</span>
+        </div>
+      </div>
+      <div class="stage3d-beam"><span></span></div>
+      <div class="stage3d-badge">DTLS-SRTP · 30 FPS</div>
+      <div class="stage3d-phone">
+        <div class="stage3d-screen">
+          <video class="stage3d-video" src="assets/aurora.mp4" poster="assets/art-0.jpg" muted autoplay loop playsinline></video>
+          <img class="stage3d-img" src="assets/art-0.jpg" alt="" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <section id="app" hidden>
 <h2 id="state">Ready to pair</h2>
 <p id="message" role="status">Open aayu-screen.vercel.app/Connect.html on the viewing device. For best results, use the same trusted Wi-Fi.</p>
@@ -17,16 +62,93 @@
 <small>One viewer · Screen only · No microphone or remote input</small>
 <p>Close private content and hide notifications first. Google and Cloudflare STUN servers receive your network address for connection setup. Only approve someone you trust.</p>
 </section>
+
 <section id="download">
-<h2>Android beta</h2>
-<p>For Android 10 or later on ARM64 phones. This is a signed test build, pending physical phone testing. It shares your screen with one approved browser.</p>
-<a class="action" href="Android/ANishare-player.apk" download>Download Android APK</a>
-<details><summary>Check the APK before installing</summary><p>Package <code>app.anishare.player</code><br>SHA-256</p><code id="checksum">d5de2d2ccf3e11b9de3c6a06454772e9d5acfdf007dd5908c793eb9a00e6f0bf</code><p>Use only a trusted build. A later release signed with a new key may require uninstalling the beta.</p></details>
-<h2>iPhone and iPad</h2>
-<p>The iOS app and broadcast extension are built without distribution signing. There is no installable TestFlight version yet. Safari can still view another device.</p>
-<a class="action quiet" href="https://github.com/AAYU3027/LIVE-PROJECTS/tree/anishare-player/mobile/iOS">View iOS project on GitHub ↗</a>
-<h2>Once installed</h2>
-<ol><li>Open ANishare player on the phone and create a key.</li><li>Open the viewer on your laptop. Enter the key, compare both codes and approve on your phone.</li><li>Allow screen sharing. For app switching, select the entire screen. Wait for the live confirmation before switching apps.</li><li>Use the phone’s system sharing indicator to stop. Hide notifications before sharing.</li></ol>
-<a class="action" href="Connect.html">Open laptop viewer</a>
-<p><a href="index.html">ANiSHARE home</a> · <a href="https://github.com/AAYU3027/LIVE-PROJECTS/tree/anishare-player/mobile">Source code</a> · <a href="player-notices.txt">Licenses</a></p>
-</section></main></body></html>
+  <div class="tabs" role="tablist" aria-label="Choose mobile platform">
+    <button type="button" role="tab" data-platform-tab="all" aria-selected="true">All platforms</button>
+    <button type="button" role="tab" data-platform-tab="android" aria-selected="false">Android (APK)</button>
+    <button type="button" role="tab" data-platform-tab="ios" aria-selected="false">iPhone &amp; iPad</button>
+    <button type="button" role="tab" data-platform-tab="browser" aria-selected="false">Browser PWA</button>
+  </div>
+
+  <div class="cards">
+    <article class="tilt-card" id="android" data-platform-panel="android">
+      <span class="tag">Android 10+ · ARM64</span>
+      <h2>Android app</h2>
+      <p>Broadcasts any app via Android MediaProjection foreground service with hardware-accelerated H.264/VP8 WebRTC up to 2.5 Mbps / 30 fps.</p>
+      <div class="card-links">
+        <a class="action" href="Android/ANishare-player.apk" download>Download APK (5.95 MB) ↓</a>
+        <a class="action quiet" href="Android/ANishare-player-Android-source.zip" download>Android source ZIP ↓</a>
+        <a class="action quiet" href="Android/AAYU-SCREEN-Android.zip" download>Setup guide ZIP ↓</a>
+        <a class="action quiet" href="https://github.com/AAYU3027/LIVE-PROJECTS/actions/workflows/player.yml" target="_blank" rel="noopener">Latest CI APK build ↗</a>
+      </div>
+      <details>
+        <summary>Verify APK SHA-256 checksum</summary>
+        <p>Package <code>app.anishare.player</code></p>
+        <div class="sha-row">
+          <code id="checksum">d5de2d2ccf3e11b9de3c6a06454772e9d5acfdf007dd5908c793eb9a00e6f0bf</code>
+          <button type="button" class="quiet" id="copy-sha">Copy SHA-256</button>
+        </div>
+        <p id="sha-feedback" role="status"></p>
+      </details>
+    </article>
+
+    <article class="tilt-card" id="ios" data-platform-panel="ios">
+      <span class="tag">iOS 16+ · ReplayKit Extension</span>
+      <h2>iPhone &amp; iPad app</h2>
+      <p>System-wide ReplayKit broadcast extension tuned to 1280px / 24 fps / 2 Mbps within Apple’s 50 MB extension cap. Download the Xcode source ZIP or CI unsigned <code>.ipa</code> to sideload via AltStore, Sideloadly, or Xcode.</p>
+      <div class="card-links">
+        <a class="action" href="iPhone-iPad/ANishare-player-iOS-source.zip" download>Download iOS source ZIP ↓</a>
+        <a class="action quiet" href="https://github.com/AAYU3027/LIVE-PROJECTS/actions/workflows/player.yml" target="_blank" rel="noopener">Get CI unsigned .ipa ↗</a>
+        <a class="action quiet" href="iPhone-iPad/AAYU-SCREEN-iPhone-iPad.zip" download>Setup guide ZIP ↓</a>
+      </div>
+      <details>
+        <summary>How to install on iPhone / iPad</summary>
+        <p>Unzip <code>ANishare-player-iOS-source.zip</code> on macOS and run <code>bash mobile/iOS/build.sh</code> with your Apple signing team, or download <code>ios-unsigned-for-developers</code> from GitHub Actions and sign with AltStore or Sideloadly.</p>
+      </details>
+    </article>
+
+    <article class="tilt-card" id="browser" data-platform-panel="browser">
+      <span class="tag">No install required</span>
+      <h2>Browser viewer &amp; PWA</h2>
+      <p>View a laptop or share files directly from Chrome or Safari. Add to your Home Screen for one-tap access.</p>
+      <div class="card-links">
+        <a class="action" href="Connect.html">Open laptop viewer ↗</a>
+        <a class="action quiet" href="Connect.html?files">Share files only →</a>
+      </div>
+    </article>
+
+    <article class="tilt-card" data-platform-panel="browser">
+      <span class="tag">Setup guides</span>
+      <h2>Device guides &amp; checksums</h2>
+      <p>Verify every downloaded installer or inspect the step-by-step pairing walkthrough for your phone.</p>
+      <div class="card-links">
+        <a class="action quiet" href="Android/Start.html">Android guide →</a>
+        <a class="action quiet" href="iPhone-iPad/Start.html">iPhone guide →</a>
+        <a class="action quiet" href="SHA256SUMS.txt">SHA256SUMS.txt</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="diag-box">
+    <h3>Device &amp; browser readiness</h3>
+    <ul class="diag-list" id="player-diag"></ul>
+  </div>
+
+  <div class="guide-steps">
+    <h2>Once installed</h2>
+    <ol>
+      <li>Open <strong>ANishare player</strong> on your phone and tap <strong>Create a six-digit key</strong>.</li>
+      <li>Open <a href="Connect.html">Connect.html</a> on your laptop, enter the key, compare both verification codes, and approve on the phone.</li>
+      <li>Allow screen broadcast (choose <strong>Entire screen</strong> on Android or tap the ReplayKit broadcast icon on iOS) and wait for <strong>Screen live</strong> before switching apps.</li>
+      <li>Stop anytime from your phone’s system sharing indicator or notification.</li>
+    </ol>
+  </div>
+
+  <p class="foot-links">
+    <a href="index.html">ANiSHARE home</a> ·
+    <a href="https://github.com/AAYU3027/LIVE-PROJECTS/tree/anishare-player/mobile" target="_blank" rel="noopener">Source code (GitHub)</a> ·
+    <a href="player-notices.txt">Licenses</a>
+  </p>
+</section>
+</main></body></html>
