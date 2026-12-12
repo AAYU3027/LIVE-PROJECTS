@@ -32,7 +32,16 @@ final class SampleHandler: RPBroadcastSampleHandler, RTCPeerConnectionDelegate, 
         let c = RTCMediaConstraints(mandatoryConstraints:nil, optionalConstraints:nil)
         guard let pc = factory.peerConnection(with:config,constraints:c,delegate:self) else {fail("Could not start WebRTC.");return}
         peer = pc
-        pc.add(factory.videoTrack(with:source,trackId:"screen"),streamIds:["player"])
+        if let sender = pc.add(factory.videoTrack(with:source,trackId:"screen"),streamIds:["player"]) {
+            let params = sender.parameters
+            params.degradationPreference = NSNumber(value: RTCDegradationPreference.balanced.rawValue)
+            for enc in params.encodings {
+                enc.maxBitrateBps = NSNumber(value: 2_000_000)
+                enc.minBitrateBps = NSNumber(value: 350_000)
+                enc.maxFramerate = NSNumber(value: 24)
+            }
+            sender.parameters = params
+        }
         let timer = DispatchSource.makeTimerSource(queue:queue)
         polling = timer
         timer.schedule(deadline:.now(),repeating:1)
@@ -48,7 +57,7 @@ final class SampleHandler: RPBroadcastSampleHandler, RTCPeerConnectionDelegate, 
                 guard let answer = answer, error == nil else {self.fail("Could not answer.");return}
                 pc.setLocalDescription(answer) { error in
                     if error != nil { self.fail("Could not set answer.");return }
-                    self.queue.asyncAfter(deadline:.now()+5) { self.publish() }
+                    self.queue.asyncAfter(deadline:.now()+3) { self.publish() }
                 }
             }
         }
@@ -60,17 +69,17 @@ final class SampleHandler: RPBroadcastSampleHandler, RTCPeerConnectionDelegate, 
     override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with type:RPSampleBufferType) {
         guard type == .video, let buffer = CMSampleBufferGetImageBuffer(sampleBuffer), let source = source, let capturer = capturer else {return}
         let time = CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds
-        guard time.isFinite, time-last >= 1.0/18 else {return}
+        guard time.isFinite, time-last >= 1.0/24 else {return}
         last = time
         let w = CVPixelBufferGetWidth(buffer), h = CVPixelBufferGetHeight(buffer)
         if width != w {
             width = w
-            let scale = min(1,1120.0/Double(max(w,h)))
-            source.adaptOutputFormat(toWidth:Int32(Double(w)*scale) & ~1,height:Int32(Double(h)*scale) & ~1,fps:18)
+            let scale = min(1,1280.0/Double(max(w,h)))
+            source.adaptOutputFormat(toWidth:Int32(Double(w)*scale) & ~1,height:Int32(Double(h)*scale) & ~1,fps:24)
         }
         let orientation = (CMGetAttachment(sampleBuffer,key:RPVideoSampleOrientationKey as CFString,attachmentModeOut:nil) as? NSNumber)?.intValue
         let degrees = [3:180,6:90,8:270][orientation ?? 1] ?? 0
-        let frame = RTCVideoFrame(buffer:RTCCVPixelBuffer(pixelBuffer:buffer),rotation:RTCVideoRotation(rawValue:degrees)!,timeStampNs:Int64(time*1e9))
+        let frame = RTCVideoFrame(buffer:RTCCVPixelBuffer(pixelBuffer:buffer),rotation:RTCVideoRotation(rawValue:degrees) ?? ._0,timeStampNs:Int64(time*1e9))
         source.capturer(capturer,didCapture:frame)
     }
     override func broadcastFinished() { queue.async { self.cleanup("Broadcast ended.") } }

@@ -41,7 +41,8 @@ public final class ScreenService extends Service implements PeerConnection.Obser
                 .setContentIntent(PendingIntent.getActivity(this,1,new Intent(this,PlayerActivity.class),opts))
                 .setOngoing(true).addAction(new Notification.Action.Builder(null,"Stop",stop).build()).build();
             startForeground(7,notice,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
-            start((Intent)i.getParcelableExtra("grant"),i.getStringExtra("sdp"));
+            Intent grant=Build.VERSION.SDK_INT>=33 ? i.getParcelableExtra("grant",Intent.class) : i.getParcelableExtra("grant");
+            start(grant,i.getStringExtra("sdp"));
             main.postDelayed(()->{if(!live)end("No video confirmation. Check Wi-Fi and reconnect.");},90000);
         }catch(Exception e){end("Capture could not start. Grant permission and try again.");}
         return START_NOT_STICKY;
@@ -49,7 +50,7 @@ public final class ScreenService extends Service implements PeerConnection.Obser
     void start(Intent grant,String offer){
         PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(getApplicationContext()).createInitializationOptions());
         egl=EglBase.create();
-        factory=PeerConnectionFactory.builder().setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(),true,false))
+        factory=PeerConnectionFactory.builder().setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(),true,true))
             .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext())).createPeerConnectionFactory();
         PeerConnection.RTCConfiguration cfg=new PeerConnection.RTCConfiguration(Arrays.asList(
             PeerConnection.IceServer.builder("stun:stun.cloudflare.com:3478").createIceServer(),
@@ -65,12 +66,23 @@ public final class ScreenService extends Service implements PeerConnection.Obser
         capture.initialize(helper,getApplicationContext(),source.getCapturerObserver());
         dimensions(true);
         track=factory.createVideoTrack("screen",source);
-        pc.addTrack(track,Collections.singletonList("player"));
+        RtpSender sender=pc.addTrack(track,Collections.singletonList("player"));
+        if(sender!=null){
+            RtpParameters params=sender.getParameters();
+            params.degradationPreference=RtpParameters.DegradationPreference.BALANCED;
+            if(!params.encodings.isEmpty()){
+                RtpParameters.Encoding enc=params.encodings.get(0);
+                enc.maxBitrateBps=2500000;
+                enc.minBitrateBps=350000;
+                enc.maxFramerate=30;
+            }
+            sender.setParameters(params);
+        }
         pc.setRemoteDescription(new SDP(){
             public void onSetSuccess(){run(()->pc.createAnswer(new SDP(){
                 public void onCreateSuccess(SessionDescription answer){
                     run(()->pc.setLocalDescription(new SDP(){
-                        public void onSetSuccess(){main.postDelayed(ScreenService.this::publish,5200);}
+                        public void onSetSuccess(){main.postDelayed(ScreenService.this::publish,3000);}
                     },answer));
                 }
             },new MediaConstraints()));}

@@ -46,11 +46,22 @@ final class PlayerController: UIViewController, WKScriptMessageHandler, WKNaviga
         web.load(URLRequest(url:page))
         timer = Timer.scheduledTimer(withTimeInterval:0.35,repeats:true) { [weak self] _ in self?.poll() }
     }
+    func isPlayerURL(_ url: URL?) -> Bool {
+        guard let url = url else { return false }
+        return url.scheme == page.scheme && url.host == page.host && url.path == page.path
+    }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        decisionHandler(action.request.url == page && action.targetFrame?.isMainFrame == true ? .allow : .cancel)
+        if isPlayerURL(action.request.url), action.targetFrame?.isMainFrame == true {
+            decisionHandler(.allow)
+            return
+        }
+        if action.navigationType == .linkActivated, let url = action.request.url, url.scheme == "https" {
+            UIApplication.shared.open(url)
+        }
+        decisionHandler(.cancel)
     }
     func event(_ type: String, _ data: String = "") {
-        guard web.url == page else {return}
+        guard isPlayerURL(web.url) else {return}
         web.callAsyncJavaScript("window.playerEvent(kind,value)",arguments:["kind":type,"value":data],in:nil,in:.page, completionHandler:nil)
     }
     func poll() {
@@ -64,7 +75,7 @@ final class PlayerController: UIViewController, WKScriptMessageHandler, WKNaviga
         }
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, web.url == page, message.frameInfo.request.url == page,
+        guard message.frameInfo.isMainFrame, isPlayerURL(web.url), isPlayerURL(message.frameInfo.request.url),
               let body = message.body as? [String:String] else {return}
         if body["type"] == "stop", let id = ticket {
             _ = Shared.take("pending")
