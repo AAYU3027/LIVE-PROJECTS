@@ -107,3 +107,25 @@ html:has(dialog[open]) {overflow:hidden}
 .motion-off #opening[open]:before {display:none}
 .motion-off #opening .splash {animation:none;opacity:1}
 #replay-intro[hidden] {display:none}
+
+html.lenis,html.motion-off {scroll-behavior:auto!important}
+#ripples {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:101}
+#motion {position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:90;background:#0b1738ed;min-height:36px;padding:8px 13px;border-color:#aedbfc85;box-shadow:0 3px 14px #06123230}
+#motion::before {content:"Ⅱ";color:#adebff;margin-right:7px}
+#motion[aria-pressed=true]::before {content:"▶"}
+#tilt {border:1px solid #cee1ff77;border-radius:24px;background:#07132db8;color:white;font:600 12px system-ui;padding:10px;cursor:pointer}
+#tilt[aria-pressed=true] {background:#a5ffff;color:#0b1738}
+.motion-off :is(#ripples,#constellation,.stardust,#tilt),.opening #motion {display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off) :is(#aurora,#hero-picture) {scale:1.042;transition:translate .24s ease-out}
+ html:not(.motion-off) .billboard {transition:translate .15s ease-out}
+ html.arrived:not(.motion-off) :is(.skybar,.billboard,.skytools,.descend) {animation:enter-sky .65s backwards}
+ html:not(.motion-off) .prism {position:relative;transition:transform .21s ease-out,box-shadow .25s}
+ .prism::after {content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--sx) var(--sy),#9de6ff47,transparent 60%);transition:opacity .2s}
+ .prism.lit::after {opacity:1}
+ .prism.lit {box-shadow:0 16px 34px #243b7121}
+}
+.hero.lite #constellation {display:none}
+.hero.lite :is(#aurora,#hero-picture img) {animation:none}
+.hero .stardust {transition:translate .32s ease-out}
+body:has(.hero.lite) :is(.skybar,.skytools a,#motion,#sound,.dock a) {backdrop-filter:none;background:#07132dd4}

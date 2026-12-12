@@ -2,7 +2,6 @@
     const intro = document.querySelector("#opening");
     const demo = document.querySelector("#demo");
     const video = document.querySelector("#aurora");
-    const sound = document.querySelector("#sound");
     const root = document.documentElement;
     const replay = document.querySelector("#replay-intro");
     let introTimer;
@@ -16,17 +15,9 @@
     function playback() {
         const first = hero.dataset.art === "0";
         const stop = !first || hero.classList.contains("still") || reduced.matches || intro.open;
-        sound.hidden = !first || !!video.error || paused || reduced.matches;
         if (stop) video.pause();
         else if (!video.error) video.play().catch(() => {});
     }
-    sound.onclick = async () => {
-        video.muted = !video.muted;
-        try { await video.play(); } catch { video.muted = true; }
-        sound.setAttribute("aria-pressed", String(!video.muted));
-        sound.title = video.muted ? "Enable sound" : "Mute sound";
-        sound.setAttribute("aria-label", sound.title);
-    };
     video.addEventListener("error", playback);
     new MutationObserver(playback).observe(hero, {attributeFilter:["class","data-art"]});
     document.querySelector("#play-demo").onclick = () => {
@@ -58,6 +49,6 @@
 
     // Play on a fresh home visit or refresh. Keep links to sections and Back instant.
     const navigation = performance.getEntriesByType("navigation")[0]?.type;
-    if (!location.hash && !reduced.matches && navigation !== "back_forward") startIntro();
+    if (!location.hash && !paused && navigation !== "back_forward") startIntro();
     else playback();
 })();

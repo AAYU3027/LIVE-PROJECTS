@@ -5,7 +5,7 @@
     const screens = rig.querySelectorAll("img");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const paused = () => reduced.matches || document.documentElement.classList.contains("motion-off");
-    const idle = () => paused() || hero.classList.contains("still") || document.hidden || document.querySelector("#art-dialog").open;
+    const idle = () => document.documentElement.classList.contains("opening") || paused() || hero.classList.contains("still") || document.hidden || document.querySelector("#art-dialog").open;
     const choices = [...document.querySelectorAll("[data-scene]")];
     rig.onclick = () => {
         const current = choices.findIndex(button => button.getAttribute("aria-pressed") === "true");
@@ -16,41 +16,34 @@
     }).observe(hero, {attributes:true, attributeFilter:["data-art"]});
 
     let x = 0, y = 0, depth = 0;
+    const picture = hero.querySelector("#hero-picture");
+    const dust = hero.querySelector(".stardust");
+    const movie = hero.querySelector("#aurora");
+    const title = hero.querySelector(".billboard");
+    let frameId;
     function place() {
+        frameId = 0;
         if (idle()) return;
         rig.style.setProperty("--yaw", (x * 13 - 10) + "deg");
         rig.style.setProperty("--pitch", (4 - y * 9) + "deg");
-        hero.querySelector("#hero-picture").style.translate = "0 " + (depth * 24) + "px";
+        picture.style.translate = movie.style.translate = (-x*8)+"px "+(depth*38-y*7)+"px";
+        dust.style.translate = (x*14)+"px "+(y*12-depth*10)+"px";
+        title.style.translate = (x*5)+"px "+(y*4-depth*18)+"px";
     }
-    hero.addEventListener("pointermove", event => {
-        if (idle() || event.pointerType === "touch") return;
-        const rect = hero.getBoundingClientRect();
-        x = 2 * (event.clientX - rect.left) / rect.width - 1;
-        y = 2 * (event.clientY - rect.top) / rect.height - 1;
-        place();
+    function schedule() { if (!frameId && !idle()) frameId = requestAnimationFrame(place); }
+    hero.addEventListener("viewpoint", e => {
+        x = e.detail.x;
+        y = e.detail.y;
+        schedule();
     });
-    hero.onpointerleave = () => { x = y = 0; place(); };
-    function scrollDepth() {
-        if (idle()) return;
-        depth = Math.min(1, scrollY / hero.offsetHeight);
-        place();
+    function scrollDepth(){
+        depth = Math.min(1, Math.max(0, scrollY / hero.offsetHeight));
+        schedule();
     }
     window.addEventListener("scroll", scrollDepth, {passive:true});
-    const targets = document.querySelectorAll(".platforms article, .dock a, .launch, .art-open, .scenes button, .setup-flow li, .privacy > div");
-    for (const el of targets) {
-        el.addEventListener("pointermove", event => {
-            if (paused() || event.pointerType === "touch") return;
-            const rect = el.getBoundingClientRect();
-            const rx = (0.5 - (event.clientY - rect.top) / rect.height) * 10;
-            const ry = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
-            el.style.transform = "perspective(750px) rotateX("+rx+"deg) rotateY("+ry+"deg) translateZ(6px)";
-        });
-        el.onpointerleave = () => el.style.removeProperty("transform");
-    }
-
     // A small perspective-projected point field and wire surface share one shader.
     function renderer() {
-        const gl = canvas.getContext("webgl",{alpha:true,antialias:true,powerPreference:"low-power"});
+        const gl = canvas.getContext("webgl",{alpha:true,antialias:false,powerPreference:"low-power"});
         if (!gl) return null;
         const program = gl.createProgram();
         function shader(type, source) {
@@ -111,7 +104,7 @@
         const uniform = name => gl.getUniformLocation(program,name);
         const time = uniform("time"), camera = uniform("camera"), stars = uniform("stars"), ratio = uniform("ratio");
         function resize() {
-            const scale = Math.min(devicePixelRatio,1.5,1920/hero.clientWidth);
+            const scale = Math.min(devicePixelRatio,1.4,Math.sqrt(850000/(hero.clientWidth*hero.clientHeight)));
             canvas.width = Math.round(hero.clientWidth*scale);
             canvas.height = Math.round(hero.clientHeight*scale);
             gl.viewport(0,0,canvas.width,canvas.height);
@@ -129,10 +122,23 @@
             gl.drawArrays(gl.POINTS,0,150);
         };
     }
-    let draw, scheduled, last=0, elapsed=0;
+    let draw, scheduled, last=0, elapsed=0, sample=0, frames=0;
+    // Shed the continuous GPU pass on slow devices. Keep the video and CSS stars.
+    let lite = false;
     function tick(now) {
         if(idle()) return;
-        if(now-last>=32){
+        if (!sample) sample = now;
+        else if (++frames >= 24) {
+            if (now-sample > 480) {
+                lite = true;
+                hero.classList.add("lite");
+                canvas.width = canvas.height = 1;
+                return;
+            }
+            sample = now;
+            frames = 0;
+        }
+        if(now>last){
             elapsed+=Math.min(now-last,65)/1000;
             last=now;
             draw(elapsed);
@@ -146,11 +152,13 @@
             rig.style.removeProperty("--yaw");
             rig.style.removeProperty("--pitch");
             hero.querySelector("#hero-picture").style.removeProperty("translate");
-            for(const el of targets) el.style.removeProperty("transform");
+            dust.style.translate = movie.style.translate = title.style.translate = "";
             for(const anim of document.getAnimations()) if(anim.id==="scene-fade" || anim.id==="reveal") anim.finish();
         }
         if(idle()) return;
         scrollDepth();
+        if(lite) return;
+        frames = sample = 0;
         if(draw===undefined) {
             try {draw=renderer();} catch (error) {console.warn(error.message);draw=null;}
         }

@@ -4,7 +4,9 @@ const label = document.querySelector("#scene-name");
 const motion = document.querySelector("#motion");
 const buttons = [...document.querySelectorAll("[data-scene]")];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let paused = reduced.matches;
+let manual = false;
+try { manual = localStorage.getItem("reduce-effects") === "1"; } catch {}
+let paused = reduced.matches || manual;
 hero.dataset.art = "0";
 let visible = true;
 let revision = 0;
@@ -12,13 +14,16 @@ let revision = 0;
 function updateMotion() {
     document.documentElement.classList.toggle("motion-off", paused);
     hero.classList.toggle("still", paused || !visible || document.hidden || document.querySelector("#demo").open || document.querySelector("#art-dialog").open);
-    motion.textContent = paused ? "Play motion" : "Pause motion";
+    motion.textContent = paused ? "Enable effects" : "Reduce motion";
     motion.setAttribute("aria-label", paused ? "Play site animation" : "Pause site animation");
     motion.setAttribute("aria-pressed", String(paused));
 }
+motion.title = "Performance / Reduce motion";
 motion.hidden = false;
-motion.onclick = () => { paused = !paused; updateMotion(); };
-reduced.addEventListener("change", () => { paused = reduced.matches; updateMotion(); });
+motion.onclick = () => { manual = !manual;
+    try { localStorage.setItem("reduce-effects", manual ? "1" : "0"); } catch {}
+    paused = manual || reduced.matches; updateMotion(); };
+reduced.addEventListener("change", () => { paused = manual || reduced.matches; updateMotion(); });
 document.addEventListener("visibilitychange", updateMotion);
 new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; updateMotion(); }).observe(hero);
 updateMotion();
@@ -47,19 +52,6 @@ for (const button of buttons) {
         label.textContent = button.getAttribute("aria-label");
         if (!document.querySelector("#demo").open) hero.scrollIntoView({behavior: paused ? "instant" : "smooth"});
     });
-}
-
-if (!reduced.matches && "IntersectionObserver" in window) {
-    const reveals = new IntersectionObserver(entries => {
-        for (const entry of entries) if (entry.isIntersecting) {
-            reveals.unobserve(entry.target);
-            if (!paused && !reduced.matches) entry.target.animate(
-                [{transform:"translateY(12px)",opacity:.7},{transform:"none",opacity:1}],
-                {duration:420,easing:"ease-out",id:"reveal"}
-            );
-        }
-    });
-    document.querySelectorAll(".section-intro, .features h2, .platforms article, .setup-flow li, .privacy > div, .review-section > *").forEach(el => reveals.observe(el));
 }
 
 const artworkDialog = document.querySelector("#art-dialog");

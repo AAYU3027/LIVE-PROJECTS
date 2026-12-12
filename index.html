@@ -6,7 +6,14 @@
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/mark.png"><link rel="stylesheet" href="assets/style.css">
 
 <script defer src="assets/scenes.js"></script><link rel="stylesheet" href="assets/theme.css"><script defer src="assets/reviews.js"></script><script defer src="assets/depth.js"></script><link rel="stylesheet" href="assets/cinema.css">
-<script defer src="assets/cinema.js"></script></head><body>
+<script defer src="assets/cinema.js"></script><link rel="stylesheet" href="assets/vendor/lenis.css">
+<script defer src="assets/vendor/lenis.min.js"></script>
+<script defer src="assets/vendor/gsap.min.js"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="assets/spatial.js"></script>
+</head><body>
+<canvas id="ripples" aria-hidden="true"></canvas>
+    <button id="motion" type="button" aria-label="Pause artwork animation" aria-pressed="false" hidden>Pause motion</button>
 <dialog id="opening" aria-label="ANiSHARE intro">
   <div class="splash"><img src="assets/mark.png" alt="" width="82" height="82">ANiSHARE</div>
   <button type="button" autofocus>Skip Intro <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M2 2H10V10"/></svg></button>
@@ -25,7 +32,7 @@
   <div class="stardust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><canvas id="constellation" aria-hidden="true"></canvas>
   <div class="skytools">
     <button id="sound" aria-label="Enable sound" title="Enable sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8M19 5q6 7 0 14"/></svg></button>
-    <button id="motion" type="button" aria-label="Pause artwork animation" aria-pressed="false" hidden>Pause motion</button>
+    <button type="button" id="tilt" aria-pressed="false" hidden>Gyro</button>
     <a href="#privacy"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg> End-to-end encryption <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M2 2H10V10"/></svg></a>
   </div>
   <div class="billboard">
