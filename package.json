@@ -1,0 +1,10 @@
+{
+  "name": "aayu-screen-direct",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "@vercel/functions": "4.0.0"
+  }
+}

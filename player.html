@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1630">
+<title>ANishare player · Share a phone screen</title>
+<link rel="icon" href="assets/mark.png"><link rel="stylesheet" href="player.css"><script type="module" src="player.js"></script>
+</head><body><main>
+<header><img src="assets/mark.png" alt="" width="42" height="42"> ANishare player</header>
+<div class="banner"><span>ANiSHARE</span><h1>Show your<br>phone live.</h1></div>
+<section id="app" hidden>
+<h2 id="state">Ready to pair</h2>
+<p id="message" role="status">Open aayu-screen.vercel.app/Connect.html on the viewing device. For best results, use the same trusted Wi-Fi.</p>
+<output id="key" hidden></output>
+<div id="approval" hidden><strong id="verification"></strong><button id="approve">Approve this viewer</button><button class="quiet" id="deny">Decline</button></div>
+<button id="start">Create a six-digit key</button>
+<button id="stop" hidden>End session</button>
+<small>One viewer · Screen only · No microphone or remote input</small>
+<p>Close private content and hide notifications first. Google and Cloudflare STUN servers receive your network address for connection setup. Only approve someone you trust.</p>
+</section>
+<section id="download">
+<h2>Android beta</h2>
+<p>For Android 10 or later on ARM64 phones. This is a signed test build, pending physical phone testing. It shares your screen with one approved browser.</p>
+<a class="action" href="Android/ANishare-player.apk" download>Download Android APK</a>
+<details><summary>Check the APK before installing</summary><p>Package <code>app.anishare.player</code><br>SHA-256</p><code id="checksum">d5de2d2ccf3e11b9de3c6a06454772e9d5acfdf007dd5908c793eb9a00e6f0bf</code><p>Use only a trusted build. A later release signed with a new key may require uninstalling the beta.</p></details>
+<h2>iPhone and iPad</h2>
+<p>The iOS app and broadcast extension are built without distribution signing. There is no installable TestFlight version yet. Safari can still view another device.</p>
+<a class="action quiet" href="https://github.com/AAYU3027/LIVE-PROJECTS/tree/anishare-player/mobile/iOS">View iOS project on GitHub ↗</a>
+<h2>Once installed</h2>
+<ol><li>Open ANishare player on the phone and create a key.</li><li>Open the viewer on your laptop. Enter the key, compare both codes and approve on your phone.</li><li>Allow screen sharing. For app switching, select the entire screen. Wait for the live confirmation before switching apps.</li><li>Use the phone’s system sharing indicator to stop. Hide notifications before sharing.</li></ol>
+<a class="action" href="Connect.html">Open laptop viewer</a>
+<p><a href="index.html">ANiSHARE home</a> · <a href="https://github.com/AAYU3027/LIVE-PROJECTS/tree/anishare-player/mobile">Source code</a> · <a href="player-notices.txt">Licenses</a></p>
+</section></main></body></html>

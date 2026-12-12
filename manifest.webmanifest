@@ -1,0 +1,9 @@
+{
+  "id": "/Connect.html", "name": "ANiSHARE", "short_name": "ANiSHARE",
+  "start_url": "/", "scope": "/", "display": "standalone",
+  "theme_color": "#101936", "background_color": "#f3f1fc",
+  "icons": [
+    {"src": "/iPhone-iPad/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/iPhone-iPad/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#233b71,#081128 66%);min-height:100vh;color:#f2f6ff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:540px;margin:auto;padding:16px 16px 52px}
+header{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:720;margin-bottom:16px}
+header img{border-radius:10px}
+.banner{background:linear-gradient(90deg,#07183cda,transparent 70%),url(assets/art-0.jpg) 15% 28%/cover;padding:24px;border-radius:19px 19px 0 0}
+.banner span,small{letter-spacing:.06em;font-size:12px;color:#fce1a3}
+h1{font:500 42px/.98 Georgia,serif;margin:12px 0;text-shadow:0 1px 12px #09193b}
+section{background:#101e3b;border:1px solid #39496b;border-radius:0 0 19px 19px;padding:20px}
+h2{font-size:22px;margin:26px 0 8px}
+h2:first-child{margin-top:0}
+p,li{color:#d3ddf1;overflow-wrap:anywhere;margin:10px 0 16px}
+button,.action{display:block;text-decoration:none;width:100%;margin:12px 0 16px;background:#ffda80;border:1px solid transparent;color:#152449;font:700 16px system-ui;padding:14px;border-radius:10px;text-align:center;cursor:pointer}
+.quiet{background:#273a61;color:#f8fbff;border-color:#536887}
+#stop{background:#592739;color:#ffedec;border-color:#af6979}
+output,strong{display:block;text-align:center;font:600 clamp(20px,6vw,30px) monospace;color:#ffeaaf;overflow-wrap:anywhere}
+output{font-size:clamp(30px,10vw,50px);letter-spacing:.12em}
+details,a{color:#aedfff}
+code{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+body.native #download{display:none}
+@media(max-height:690px){.banner{padding:10px 18px}.banner h1{font-size:28px}.banner span{display:none}}

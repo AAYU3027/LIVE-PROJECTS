@@ -1,0 +1,109 @@
+html {scroll-padding-top:108px}
+html:has(dialog[open]) {overflow:hidden}
+.skybar,.skybar div,.skytools,.dock,.dock a,.skytools a,.launch {display:flex;align-items:center}
+.skybar {position:fixed;inset:0 0 auto;z-index:20;justify-content:space-between;padding:0 4%;height:72px;background:#0008;backdrop-filter:blur(14px);border-bottom:1px solid #fff2;color:white}
+.skybar a,.hero a,.launch {color:inherit;text-decoration:none}
+.skybar .wordmark {font-size:22px;gap:10px}
+.skybar div {gap:24px;font-size:14px}
+.skybar nav {position:absolute;left:50%;transform:translateX(-50%);gap:3vw}
+.skybar nav a {display:block;position:relative;text-transform:uppercase;font:600 12px/2 system-ui;letter-spacing:.12em;white-space:nowrap}
+.skybar nav a:after {content:"";position:absolute;inset:auto 0 -6px;height:2px;background:#a5ffff;box-shadow:0 0 10px #41dbff;transform:scaleX(0);transition:transform .25s}
+.skybar nav a:is(:hover,:focus-visible):after {transform:scaleX(1)}
+.skybar .launch,#demo .launch {gap:6px;background:linear-gradient(#ffe59b,#ffc953);color:#17203d;padding:11px 24px;border-radius:5px;font:700 15px system-ui;width:fit-content}
+.launch:hover {filter:brightness(1.1)}
+.hero {height:100vh;height:100svh;min-height:580px;display:grid;grid-template-columns:minmax(0,1fr);align-items:end;text-align:center}
+.hero:before {background:linear-gradient(#04153850,transparent 32%,#05123522 44%,#030e2cbd 77%,#060f25 100%)}
+#aurora {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.hero:not([data-art="0"]) #aurora {visibility:hidden}
+.hero[data-art="0"] #hero-picture img,#aurora {object-position:50% 32%}
+.skytools {position:absolute;top:94px;left:4%;right:4%;gap:10px}
+.skytools a,#sound,.dock a,#motion {background:#07132db8;border:1px solid #cee1ff77;backdrop-filter:blur(12px);color:#fff;cursor:pointer}
+#sound {width:42px;height:42px;border-radius:50%;padding:9px}
+#sound[aria-pressed=false] svg:last-child,#sound[aria-pressed=true] svg:first-child {display:none}
+.skytools a {margin-left:auto;padding:10px 15px;border-radius:6px;font:500 14px system-ui;gap:9px;color:#ffe6af}
+.billboard {padding:0 16px clamp(56px,8svh,110px);text-shadow:0 2px 18px #030a22}
+.hero h1 {margin:22px 0 12px;font-size:clamp(50px,min(7.6vw,10svh),120px);letter-spacing:-.035em}
+.hero h1 em {display:inline;color:#ffe1a0}
+.billboard p {margin:0 auto 3.5svh;font-size:clamp(15px,1.25vw,21px);line-height:1.45;text-wrap:balance}
+#play-demo {position:relative;width:68px;height:68px;display:inline-grid;place-items:center;cursor:pointer;border-radius:50%;border:2px solid #fff4d7;background:#11245891;color:#fff6d9;box-shadow:0 0 28px #82e8ffba,inset 0 0 18px #b5e9ff99;transition:transform .3s}
+#play-demo:before,#play-demo:after {position:absolute;content:"";inset:-8px;border:1px solid #fff5d5c9;border-radius:50%}
+#play-demo:after {inset:-12px;border-color:#fff5d544;border-top-color:white;border-bottom-color:white}
+#play-demo:hover {transform:scale(1.09)}
+.dock {justify-content:center;gap:14px}
+.dock a {border-radius:7px;justify-content:center;gap:12px;width:200px;padding:16px 6px;font:600 15px system-ui;transition:background .2s,transform .2s}
+.dock svg {color:#ffe1a0}
+.dock a:hover,.skytools :is(button,a):hover {background:#153966db;transform:translateY(-2px);border-color:#bdedff}
+.descend {position:absolute;bottom:1.5svh;left:50%;transform:translateX(-50%);padding:4px 18px}
+#gallery {background:#060f25;padding-top:20px}
+#gallery .art-nav {justify-content:center}
+#demo {background:linear-gradient(145deg,#1a315b,#060e26);color:white;width:min(94vw,620px);border:1px solid #99b7d6;border-radius:16px;padding:24px;text-align:center}
+#demo::backdrop {background:#020919df}
+#demo form {text-align:right}
+#demo form button {color:white;background:transparent;border:0;font:inherit;cursor:pointer}
+#demo h2 {font:500 32px var(--serif);margin:6px 0}
+#demo #sync-demo {width:min(83%,43vh);margin:12px auto}
+#demo p {margin:14px auto;max-width:46ch;font-size:15px}
+#demo .launch {margin:auto}
+#opening {margin:0;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:white}
+#opening::backdrop {background:white}
+#opening[open]:before {content:"";position:absolute;inset:0;background:url(art-8.jpg) 71% center/cover;animation:night 2.8s both}
+.splash {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;font:800 32px system-ui;color:#17203d;animation:logo 2.8s both}
+#opening button {position:absolute;bottom:5%;right:4%;color:white;background:#081333ab;border:1px solid #ffffff69;border-radius:30px;padding:10px 18px;cursor:pointer}
+.opening :is(.skybar,.billboard,.skytools,.descend) {opacity:0}
+@keyframes logo {0%,46%,100%{opacity:0}20%,33%{opacity:1}}
+@keyframes night {0%,35%,100%{opacity:0}53%,83%{opacity:1}}
+@keyframes enter-sky {from{opacity:0;translate:0 12px}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .arrived :is(.skybar,.billboard,.skytools,.descend),html:not(.motion-off) #demo[open] {animation:enter-sky .65s backwards}
+ #play-demo:after {animation:orbit 14s linear infinite}
+ #aurora {animation:scene-pan 22s ease-in-out infinite alternate}
+ .still #aurora,.still #play-demo:after {animation-play-state:paused}
+}
+@keyframes orbit {to{transform:rotate(360deg)}}
+@media(max-width:900px){
+ .skybar {height:92px;padding-bottom:34px}
+ .skybar nav {bottom:8px;gap:6vw}
+ .skybar .wordmark {font-size:18px;gap:5px}
+ .skybar div {gap:12px;font-size:12px}
+ .skybar .launch {padding:9px 12px;font-size:13px}
+ .skytools {top:104px;gap:6px}
+ .skytools a {font-size:11px;gap:4px;padding:6px}
+ #motion {padding:6px;font-size:11px}
+ .dock {gap:6px}
+ .dock a {flex:1;flex-direction:column;font-size:12px;gap:5px;padding:10px 2px;max-width:145px}
+}
+@media(max-width:600px){
+ .hero h1 {font-size:clamp(39px,min(14vw,7svh),68px)}
+ .hero h1 em {display:block}
+ .hero:before {background:linear-gradient(#06102655,transparent 30%,#030e2caa 58%,#060f25)}
+ #play-demo {width:52px;height:52px}
+ .billboard {padding-inline:8px}
+ .billboard p {max-width:36ch;font-size:14px;margin-bottom:18px}
+ .skybar nav a {font-size:11px}
+ .skytools a svg {display:none}
+ .skybar .wordmark img {width:26px;height:26px}
+ .dock a {font-size:11px}
+}
+@media(max-height:660px){
+ .hero {min-height:520px}
+ .hero h1 {font-size:38px;margin:16px 0 6px}
+ .billboard p {font-size:13px;margin-bottom:12px}
+ .billboard {padding-bottom:42px}
+ #play-demo {width:48px;height:48px}
+ .hero[data-art="0"] #hero-picture img,#aurora {object-position:50% 15%}
+}
+@media(max-width:370px){
+ .skybar div {gap:6px}
+ .skybar .launch {padding:9px 7px}
+ .skytools a svg:last-child {display:none}
+ .skytools a {font-size:10px}
+ .dock a {font-size:10px}
+}
+@media(max-height:710px) and (max-width:600px){
+ .skytools {top:98px}
+ .hero[data-art="0"] #hero-picture img,#aurora {height:94%;top:6%}
+}
+
+.motion-off #opening[open]:before {display:none}
+.motion-off #opening .splash {animation:none;opacity:1}
+#replay-intro[hidden] {display:none}

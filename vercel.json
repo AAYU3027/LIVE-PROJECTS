@@ -1,24 +1,16 @@
 {
-  "redirects": [
-    {
-      "source": "/Windows/AAYU%20SCREEN.exe",
-      "destination": "/Windows/Start.html",
-      "permanent": false
-    },
-    {
-      "source": "/macOS/rustdesk-1.5.5-x86_64.dmg",
-      "destination": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.dmg",
-      "permanent": false
-    },
-    {
-      "source": "/macOS/rustdesk-1.5.5-aarch64.dmg",
-      "destination": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64.dmg",
-      "permanent": false
-    },
-    {
-      "source": "/Android/rustdesk-1.5.5-universal-signed.apk",
-      "destination": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-universal-signed.apk",
-      "permanent": false
-    }
+  "framework": null,
+  "regions": ["bom1"],
+  "headers": [
+    {"source": "/(.*)", "headers": [
+      {"key":"Referrer-Policy","value":"no-referrer"},
+      {"key":"X-Frame-Options","value":"DENY"},
+      {"key":"X-Content-Type-Options","value":"nosniff"},
+      {"key":"Cross-Origin-Opener-Policy","value":"same-origin"},
+      {"key":"Cross-Origin-Resource-Policy","value":"same-origin"},
+      {"key":"Content-Security-Policy","value":"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"},
+      {"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=(), display-capture=(self), payment=(), usb=(), serial=(), hid=()"}
+    ]},
+    {"source":"/(.*\\.(?:js|html|webmanifest))","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]}
   ]
 }
